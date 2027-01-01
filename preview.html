@@ -2942,7 +2942,9 @@ body.spotify-player-open .player{opacity:0!important;visibility:hidden!important
    <div class="snp-controls"><button class="snp-skip" id="snp-prev" type="button" aria-label="Предыдущий трек"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM18.5 5.8v12.4L9 12z"/></svg></button><button class="snp-play" id="snp-play" type="button" aria-label="Play">▶</button><button class="snp-skip" id="snp-next" type="button" aria-label="Следующий трек"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5.5 5.8v12.4L15 12z"/></svg></button></div>
    <div class="snp-line"><span id="snp-current">0:00</span><input id="snp-progress" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения"><span id="snp-duration">0:00</span></div>
    <div class="snp-volume"><span>ГРОМКОСТЬ</span><input id="snp-volume" type="range" min="0" max="1" step=".01" value=".65" aria-label="Громкость"></div>
+   <div class="snp-visualizer" aria-label="Аудиовизуализатор" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   </div>
+  <section class="snp-lyrics" aria-label="Текст песни"><div class="snp-lyrics-head"><span>LYRICS</span><small id="snp-lyrics-state">ТЕКСТ ПЕСНИ</small></div><h2 id="snp-lyrics-title">Выбери трек</h2><div class="snp-lyrics-content" id="snp-lyrics-content"><p class="snp-lyrics-empty">Текст появится здесь, если он добавлен в архив.</p></div><p class="snp-lyrics-note" id="snp-lyrics-note">Синхронизация по словам появится после добавления таймингов.</p></section>
  </div>
 </div>
 <div class="lyrics-overlay" id="lyrics-overlay" hidden onclick="if(event.target===this)closeLyrics()"><section class="lyrics-panel" id="lyrics-panel" role="dialog" aria-modal="true" aria-labelledby="lyrics-title"><button class="lyrics-close" type="button" onclick="closeLyrics()" aria-label="Закрыть">×</button><div class="lyrics-cover"><img src="https://raw.githubusercontent.com/lilfree666/lilfree666.github.io/redesign/lil-free-site-2026/covers/Bloody%20Leaves.jpg" alt="Bloody Leaves cover" onerror="this.parentElement.style.display='none'"></div><div class="lyrics-content"><h2 id="lyrics-title">Bloody Leaves</h2><div class="lyrics-artist">Lil Free</div><div class="lyrics-rule"></div><div class="lyrics-text"><div class="lyrics-part"><small>[INTRO]</small><p>Эта осень убьет меня<br>Кровавый нож в мое горле<br>Я знаю ты хочешь это</p></div><div class="lyrics-part"><small>[VERSE]</small><p>Эта осень убьет меня<br>Кровавый нож в мое горле<br>Я знаю тебе нужно время еще<br>Что бы спрятать труп мой</p><p>Эта осень убьет меня<br>Кровавый нож в мое горле<br>Я знаю тебе нужно время еще<br>Что бы спрятать труп мой</p></div><div class="lyrics-part"><small>[CHORUS]</small><p>Теперь ты хочешь убить меня<br>Белые ноздри,кровавые листья<br>И снова дождь</p><p>Теперь ты хочешь убить меня<br>Белые ноздри,кровавые листья<br>И снова дождь</p><p>Я знаю что не так важен<br>Что я снова звоню тебе<br>Эта осень сломит нас</p><p>Я знаю что не так важен<br>Что я снова звоню тебе<br>Эта осень сломит нас</p></div><div class="lyrics-part"><small>[VERSE]</small><p>Эта осень убьет меня<br>Кровавый нож в мое горле<br>Я знаю тебе нужно время еще<br>Что бы спрятать труп мой</p></div></div></div></section></div>
@@ -3327,6 +3329,19 @@ function syncSpotifyPlayer(){
  $('snp-current').textContent=formatTime(audio.currentTime);
  $('snp-duration').textContent=formatTime(audio.duration);
  $('snp-volume').value=audio.volume;
+ const title=$('now-title').textContent||'';
+ $('snp-lyrics-title').textContent=title;
+ const lyricsSource=$('lyrics-panel')?.querySelector('.lyrics-text');
+ if(hasLyrics(title,'Lil Free')&&lyricsSource){
+  $('snp-lyrics-content').innerHTML=lyricsSource.innerHTML;
+  $('snp-lyrics-state').textContent='ТЕКСТ ДОБАВЛЕН';
+  $('snp-lyrics-note').textContent='Текст доступен. Точная подсветка слов требует таймингов.';
+ }else{
+  $('snp-lyrics-content').innerHTML='<p class="snp-lyrics-empty">Текст этого трека пока не добавлен в архив.</p>';
+  $('snp-lyrics-state').textContent='НЕТ ТЕКСТА';
+  $('snp-lyrics-note').textContent='Когда добавим текст и тайминги, он будет отображаться здесь во время воспроизведения.';
+ }
+ $('spotify-now-playing').classList.toggle('is-playing',!audio.paused&&!audio.ended);
  renderSnpAlbumList();
 }
 function openSpotifyPlayer(){
@@ -3461,4 +3476,36 @@ html body button.back:focus-visible{outline:2px solid #ff9aaa!important;outline-
 #release-detail .release-detail-track-play:hover,#release-detail .release-detail-track-play:focus-visible{transform:scale(1.1);background:var(--release-detail-accent)!important;color:#08090b!important;text-shadow:0 0 5px #fff;box-shadow:0 0 8px var(--release-detail-accent),0 0 19px var(--release-detail-accent),0 0 34px color-mix(in srgb,var(--release-detail-accent) 65%,transparent),inset 0 0 10px rgba(255,255,255,.2);outline:none}
 </style>
 
+
+<style id="lilfree-split-lyrics-player">
+#spotify-now-playing .snp-main{width:min(1160px,calc(100% - 56px))!important;grid-template-columns:minmax(250px,390px) minmax(0,1fr)!important;grid-template-rows:auto auto;column-gap:clamp(28px,5vw,64px)!important;row-gap:22px!important;align-items:start!important}
+#spotify-now-playing .snp-art{grid-column:1;grid-row:1;width:100%;max-width:390px}
+#spotify-now-playing .snp-info{grid-column:1;grid-row:2;width:100%}
+#spotify-now-playing .snp-lyrics{grid-column:2;grid-row:1 / span 2;min-width:0;max-height:min(76vh,760px);overflow:auto;padding:clamp(18px,3vw,34px);border:1px solid color-mix(in srgb,var(--track-accent,#b8ff28) 32%,transparent);border-radius:18px;background:linear-gradient(145deg,rgba(18,20,23,.72),rgba(7,8,11,.48));box-shadow:0 18px 55px #0005,inset 0 0 32px rgba(255,255,255,.025);backdrop-filter:blur(18px)}
+#spotify-now-playing .snp-lyrics-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #ffffff20;color:var(--track-accent,#b8ff28);font:700 10px monospace;letter-spacing:.2em}
+#spotify-now-playing .snp-lyrics-head small{color:#a7afa6;font:10px monospace;letter-spacing:.08em}
+#spotify-now-playing .snp-lyrics h2{margin:19px 0 22px;color:#fff;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.035em}
+#spotify-now-playing .snp-lyrics-content{color:#aab0ad;font-size:clamp(16px,1.8vw,22px);font-weight:650;line-height:1.55;white-space:normal}
+#spotify-now-playing .snp-lyrics-content .lyrics-part{margin:0 0 26px}
+#spotify-now-playing .snp-lyrics-content .lyrics-part small{display:block;margin-bottom:10px;color:var(--track-accent,#b8ff28);font:700 10px monospace;letter-spacing:.18em}
+#spotify-now-playing .snp-lyrics-content p{margin:0 0 16px}
+#spotify-now-playing .snp-lyrics-empty{color:#929a94;font-size:15px;font-weight:400;line-height:1.7}
+#spotify-now-playing .snp-lyrics-note{margin:22px 0 0;padding-top:13px;border-top:1px solid #ffffff14;color:#89918b;font:10px/1.6 monospace}
+#spotify-now-playing .snp-visualizer{display:flex;align-items:center;justify-content:center;gap:5px;height:58px;margin-top:22px;padding:10px 14px;border:1px solid #ffffff13;border-radius:12px;background:#ffffff06;overflow:hidden}
+#spotify-now-playing .snp-visualizer span{display:block;width:5px;height:12%;min-height:4px;border-radius:8px;background:var(--track-accent,#b8ff28);opacity:.7;transform-origin:center;box-shadow:0 0 10px color-mix(in srgb,var(--track-accent,#b8ff28) 45%,transparent)}
+#spotify-now-playing.is-playing .snp-visualizer span{animation:snpEqualize .72s ease-in-out infinite alternate}
+#spotify-now-playing.is-playing .snp-visualizer span:nth-child(3n){animation-duration:.53s}
+#spotify-now-playing.is-playing .snp-visualizer span:nth-child(3n + 1){animation-duration:.91s}
+#spotify-now-playing .snp-visualizer span:nth-child(5n + 1){animation-delay:-.35s}
+#spotify-now-playing .snp-visualizer span:nth-child(4n + 2){animation-delay:-.2s}
+@keyframes snpEqualize{0%{height:9%}25%{height:35%}50%{height:78%}75%{height:48%}100%{height:95%}}
+@media(max-width:760px){
+ #spotify-now-playing .snp-main{width:min(480px,calc(100% - 36px))!important;grid-template-columns:1fr!important;grid-template-rows:auto auto auto;gap:20px!important;padding-bottom:30px}
+ #spotify-now-playing .snp-art{grid-column:1;grid-row:1;width:min(100%,min(360px,76vw));justify-self:center}
+ #spotify-now-playing .snp-info{grid-column:1;grid-row:2}
+ #spotify-now-playing .snp-lyrics{grid-column:1;grid-row:3;max-height:52vh;padding:20px}
+ #spotify-now-playing .snp-lyrics-content{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){#spotify-now-playing.is-playing .snp-visualizer span{animation:none;height:35%}}
+</style>
 </body></html>
